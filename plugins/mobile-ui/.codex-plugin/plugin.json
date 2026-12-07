@@ -1,0 +1,14 @@
+{
+  "name": "mobile-ui",
+  "version": "0.1.0",
+  "description": "Design, review, and test touch UI in iOS and Android apps.",
+  "author": { "name": "LFT-FARM" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "LFT Mobile UI",
+    "shortDescription": "Mobile motion, UI reviews, and touch E2E tests",
+    "longDescription": "Design mobile app motion, review iOS and Android layouts, and test navigation and overlapping touches on mobile targets.",
+    "developerName": "LFT-FARM",
+    "category": "Development"
+  }
+}

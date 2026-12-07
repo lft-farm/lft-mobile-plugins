@@ -1,0 +1,40 @@
+name: FieldNotes
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  FieldNotes:
+    type: application
+    platform: iOS
+    sources:
+      - FieldNotes
+      - path: ../flutter_demo/assets
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lftfarm.fieldnotes.swiftui
+        INFOPLIST_KEY_CFBundleDisplayName: Field Notes
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  FieldNotesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - FieldNotesUITests
+    dependencies:
+      - target: FieldNotes
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lftfarm.fieldnotes.swiftui.uitests
+schemes:
+  FieldNotes:
+    build:
+      targets:
+        FieldNotes: all
+        FieldNotesUITests: [test]
+    test:
+      targets:
+        - FieldNotesUITests

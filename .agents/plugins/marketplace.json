@@ -1,0 +1,14 @@
+{
+  "name": "lft-mobile-plugins",
+  "interface": {
+    "displayName": "LFT Mobile Plugins"
+  },
+  "plugins": [
+    {
+      "name": "mobile-ui",
+      "source": { "source": "local", "path": "./plugins/mobile-ui" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Development"
+    }
+  ]
+}

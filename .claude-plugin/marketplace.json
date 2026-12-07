@@ -1,0 +1,15 @@
+{
+  "name": "lft-mobile-plugins",
+  "owner": {
+    "name": "LFT-FARM"
+  },
+  "plugins": [
+    {
+      "name": "mobile-ui",
+      "source": "./plugins/mobile-ui",
+      "description": "Design, review, and test touch UI in iOS and Android apps.",
+      "category": "development"
+    }
+  ],
+  "description": "Agent skills for developing touch UI in iOS and Android apps."
+}
