@@ -33,10 +33,13 @@ class AndroidSigning(unittest.TestCase):
             "-keysize", "2048", "-validity", "2", "-dname", "CN=Test Only")
         der = run("keytool", "-exportcert", *options, "-alias", "demo")
         cls.fingerprint = hashlib.sha256(der).hexdigest()
-        for name, entry in [("bundle", MANIFEST), ("wrong", "other.xml")]:
+        for name, entry in [("bundle", MANIFEST), ("candidate", MANIFEST), ("wrong", "other.xml")]:
             with ZipFile(cls.root / (name + ".zip"), "w") as archive:
-                archive.writestr(entry, b"mock manifest")
+                archive.writestr(entry, b"mock manifest " + name.encode())
             run("jarsigner", *options, "-signedjar", name + ".aab", name + ".zip", "demo")
+        run("keytool", "-genkeypair", *options, "-alias", "other", "-keyalg", "RSA",
+            "-keysize", "2048", "-validity", "2", "-dname", "CN=Other Test Only")
+        run("jarsigner", *options, "-signedjar", "other.aab", "candidate.zip", "other")
 
     def verify(self, name, expected, fingerprint=None):
         result = subprocess.run(["java", "VerifyUpload", name, fingerprint or self.fingerprint],
@@ -60,6 +63,26 @@ class AndroidSigning(unittest.TestCase):
     def test_signed(self):
         self.verify("bundle.aab", 0)
         self.verify("bundle.aab", 0, bytes.fromhex(self.fingerprint).hex(":").upper())
+
+    def test_migration(self):
+        def compare(before, after, fingerprint, status):
+            result = subprocess.run(["java", "VerifyUpload", "--compare", before, after, fingerprint],
+                                    cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, status, result.stderr)
+            for value in [before, after, fingerprint]:
+                self.assertNotIn(value, result.stdout + result.stderr)
+            return result.stderr
+
+        fp = bytes.fromhex(self.fingerprint).hex(":").upper()
+        compare("bundle.aab", "candidate.aab", fp, 0)
+        self.assertIn("Baseline", compare("other.aab", "candidate.aab", fp, 1))
+        self.assertIn("Candidate", compare("bundle.aab", "other.aab", fp, 1))
+        compare("bundle.aab", "candidate.aab", "0" * 64, 1)
+        compare("bundle.aab", "candidate.zip", fp, 1)
+        compare("bundle.aab", "absent.aab", fp, 1)
+        compare("bundle.aab", "candidate.aab", "ab:cd", 2)
+        (self.root / "alias.aab").symlink_to("bundle.aab")
+        compare("bundle.aab", "alias.aab", fp, 1)
 
     def test_mismatch_and_bad_input(self):
         self.verify("bundle.aab", 1, "0" * 64)

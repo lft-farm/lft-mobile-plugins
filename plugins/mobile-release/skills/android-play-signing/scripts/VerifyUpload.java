@@ -1,4 +1,5 @@
 import java.io.OutputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.cert.X509Certificate;
@@ -18,19 +19,32 @@ class VerifyUpload {
     }
 
     public static void main(String[] args) {
-        if (args.length != 2 || !args[1].matches("(?i)([0-9a-f]{64}|([0-9a-f]{2}:){31}[0-9a-f]{2})")) {
-            System.err.println("Usage: java VerifyUpload.java BUNDLE UPLOAD_CERT_SHA256");
+        boolean compare = args.length > 0 && args[0].equals("--compare");
+        if (args.length != (compare ? 4 : 2) ||
+            !args[args.length - 1].matches("(?i)([0-9a-f]{64}|([0-9a-f]{2}:){31}[0-9a-f]{2})")) {
+            System.err.println("Usage: java VerifyUpload.java [BUNDLE | --compare BEFORE AFTER] UPLOAD_CERT_SHA256");
             System.exit(2);
         }
+        String stage = compare ? "Baseline" : "Upload";
         try {
-            verify(Path.of(args[0]), HexFormat.of().parseHex(args[1].replace(":", "")));
-            System.out.println("Verified AAB payload and upload signer SHA-256: " + args[1]);
+            var expected = HexFormat.of().parseHex(args[args.length - 1].replace(":", ""));
+            var before = Path.of(args[compare ? 1 : 0]);
+            verify(before, expected);
+            if (compare) {
+                stage = "Candidate";
+                var after = Path.of(args[2]);
+                if (Files.isSameFile(before, after)) throw new Rejected("same input file");
+                verify(after, expected);
+                System.out.println("Both AAB payloads verified against the expected upload certificate.");
+            } else {
+                System.out.println("Verified AAB payload and upload signer SHA-256: " + args[1]);
+            }
         } catch (Rejected error) {
-            System.err.println("Upload verification failed: " + error.getMessage());
+            System.err.println(stage + " verification failed: " + error.getMessage());
             System.exit(1);
         } catch (Exception error) {
             // JDK exception messages can include private paths and archive entry names.
-            System.err.println("Cannot verify bundle. Check file access, archive integrity and signature validity.");
+            System.err.println(stage + " verification failed. Check file access, archive integrity and signature validity.");
             System.exit(1);
         }
     }
