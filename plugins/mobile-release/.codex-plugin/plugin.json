@@ -1,0 +1,16 @@
+{
+  "name": "mobile-release",
+  "version": "0.1.0",
+  "description": "Manage Google Play upload keys and verify Android App Bundle signatures.",
+  "author": {
+    "name": "LFT-FARM"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "LFT Mobile Release",
+    "shortDescription": "Google Play signing and upload certificate checks",
+    "longDescription": "Manage Google Play upload keys and verify Android App Bundle signatures.",
+    "developerName": "LFT-FARM",
+    "category": "Development"
+  }
+}

@@ -7,3 +7,11 @@
 **/xcuserdata/
 *.xcresult
 .kotlin/
+
+# Local Android signing material
+*.keystore
+*.jks
+*.p12
+*.pfx
+key.properties
+keystore.properties

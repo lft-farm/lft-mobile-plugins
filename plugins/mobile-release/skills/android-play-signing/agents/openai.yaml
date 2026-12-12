@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android Play Signing"
+  short_description: "Check Google Play upload keys and signed app bundles"
+  default_prompt: "Use $android-play-signing to check the upload certificate and Google Play signing setup for this app."

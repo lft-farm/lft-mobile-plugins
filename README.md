@@ -1,8 +1,8 @@
 # LFT Mobile Plugins
 
-iOS・Androidアプリの画面遷移、タッチ操作、端末テストに使う、CodexとClaude Code向けのプラグイン集です。
+iOS・Androidアプリの画面遷移、タッチ操作、端末テスト、Google Playの署名に使う、CodexとClaude Code向けのプラグイン集です。
 
-Agent skills for designing, reviewing, and testing touch UI on iOS and Android.
+Agent skills for designing, reviewing, and testing touch UI on iOS and Android, and for verifying Google Play release signing.
 
 ## mobile-ui
 
@@ -14,13 +14,22 @@ Agent skills for designing, reviewing, and testing touch UI on iOS and Android.
 
 Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの実装・確認ポイントを収録しています。v0.1の実行例はFlutter、SwiftUI、Composeです。
 
+## mobile-release
+
+[android-play-signing](plugins/mobile-release/skills/android-play-signing/SKILL.md) は、Google Play用の鍵の準備・照合・復旧を扱います。新規アプリではGoogleが管理するアプリ署名鍵とアプリごとに保管するアップロード鍵を使い分けます。既存アプリでは登録済みの証明書を先に確認します。
+
+「このAABがPlay Consoleのアップロード証明書と一致するか確認して」と依頼できます。付属の検証ツールはJDK 17以上で動作します。必要な入力はAABと公開証明書のSHA-256だけです。秘密鍵やパスワードをチャットに貼る必要はありません。
+
 ## インストール
+
+使うプラグインの追加コマンドを選んでください。
 
 **Codex**
 
 ```sh
 codex plugin marketplace add LFT-FARM/lft-mobile-plugins
 codex plugin add mobile-ui@lft-mobile-plugins
+codex plugin add mobile-release@lft-mobile-plugins
 ```
 
 **Claude Code**
@@ -28,6 +37,7 @@ codex plugin add mobile-ui@lft-mobile-plugins
 ```sh
 claude plugin marketplace add LFT-FARM/lft-mobile-plugins
 claude plugin install mobile-ui@lft-mobile-plugins
+claude plugin install mobile-release@lft-mobile-plugins
 ```
 
 たとえば「写真一覧から詳細に開くときに写真を拡大して。AndroidではシステムBackで同じ位置に戻り、別の写真を同時押ししても詳細は一つだけ開くことを確認して」と依頼できます。
