@@ -1,6 +1,6 @@
 ---
 name: android-play-signing
-description: Prepare, locate, back up or recover per-app Android upload keys for Google Play. Check Play App Signing enrollment, SHA-256 certificate fingerprints and signed AABs, including wrong-key errors. Use for Android release signing across Unity, Flutter and Gradle projects.
+description: Prepare, locate, migrate, back up or recover per-app Android upload keys for Google Play. Check macOS Keychain migration, Play App Signing enrollment, SHA-256 certificate fingerprints and signed AABs, including wrong-key errors. Use for Android release signing across Unity, Flutter and Gradle projects.
 ---
 
 # Android signing for Google Play
@@ -18,6 +18,8 @@ Start with a read-only inventory. Identify the developer account, app, exact rel
 Compare the SHA-256 of the DER-encoded **certificate**. An alias, a keystore file hash and an AAB checksum do not establish signer identity. An API service account only authenticates an API client.
 
 ## Select a path
+
+For inventory or migration of existing builds, follow the [existing-app migration checklist](references/existing-apps.md). Keep preparation read-only for app projects and credentials. Compare the pre- and post-migration AABs against the registered upload certificate using `--compare`. Require independent recovery and a tested rollback before retiring the old credential source.
 
 - **Existing app** — Check Play App Signing status and both certificates under app integrity. Locate the configured keystore and alias. Use `keytool -list -v -keystore "$STORE" -alias "$ALIAS"` with a secure prompt or managed credentials. Require a private key entry and a matching upload fingerprint before using it. Preserve legacy self-managed signing keys and any existing shared-key arrangement. If enrollment, account, or identity is unclear, pause the affected operation and explain what is missing.
 - **New app** — Prefer a Google-generated app signing key and a separate upload key unique to this app. Check for distribution outside Play or shared signing requirements before choosing Google generation. Decide how to retain the app signing key if other stores must distribute compatible updates. Check for a previously prepared upload key before creating one. Registering or enrolling in Play, accepting terms, uploading, and publishing are separate operations. Only perform actions covered by the user's authorization.

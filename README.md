@@ -20,6 +20,8 @@ Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの�
 
 「このAABがPlay Consoleのアップロード証明書と一致するか確認して」と依頼できます。付属の検証ツールはJDK 17以上で動作します。必要な入力はAABと公開証明書のSHA-256だけです。秘密鍵やパスワードをチャットに貼る必要はありません。
 
+[既存アプリの移行手順](plugins/mobile-release/skills/android-play-signing/references/existing-apps.md)では、署名元の調査、Macのキーチェーンへの移行、別媒体からの復元、切り戻しをアプリごとに確認します。`--compare` を使うと、移行前後のAABをPlay Consoleの同じアップロード証明書と照合できます。パッケージ名とバージョンコードは別途確認します。
+
 ## インストール
 
 使うプラグインの追加コマンドを選んでください。
