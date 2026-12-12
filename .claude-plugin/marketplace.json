@@ -9,7 +9,13 @@
       "source": "./plugins/mobile-ui",
       "description": "Design, review, and test touch UI in iOS and Android apps.",
       "category": "development"
+    },
+    {
+      "name": "mobile-release",
+      "source": "./plugins/mobile-release",
+      "description": "Manage Google Play upload keys and verify Android App Bundle signatures.",
+      "category": "development"
     }
   ],
-  "description": "Agent skills for developing touch UI in iOS and Android apps."
+  "description": "Agent skills for mobile UI, device testing, and release signing."
 }
