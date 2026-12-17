@@ -52,6 +52,8 @@ def instruction(event):
         "configured ACE and ff-dev-toolkit retrospective, apply mobile-feedback:mobile-retrospective "
         f"once per PR using {skill}. Reuse previous observations. Skip knowledge-only, skill-only "
         "and non-mobile work. Do not restart the workflow or post anything. "
+        "If proposing a mobile skill change, follow the skill's final report format. "
+        "Show mobile proposals first and distinguish them from any general workflow result. "
         "Stay silent when there is no actionable mobile skill proposal." + condition
     )
 
