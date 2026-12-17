@@ -1,0 +1,17 @@
+{
+  "name": "mobile-feedback",
+  "version": "0.1.0",
+  "description": "Turn verified mobile development outcomes into improvements for LFT mobile skills after merge.",
+  "author": {
+    "name": "LFT-FARM"
+  },
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "LFT Mobile Feedback",
+    "shortDescription": "Post-merge improvements for mobile skills",
+    "longDescription": "Turn verified mobile development outcomes into improvements for LFT mobile skills after merge.",
+    "developerName": "LFT-FARM",
+    "category": "Development"
+  }
+}
