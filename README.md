@@ -1,8 +1,8 @@
 # LFT Mobile Plugins
 
-iOS・Androidアプリの画面遷移、タッチ操作、端末テスト、Google Playの署名に使う、CodexとClaude Code向けのプラグイン集です。
+iOS・Androidアプリの画面遷移、タッチ操作、端末テスト、Google Playの署名と、開発後のスキル改善に使う、CodexとClaude Code向けのプラグイン集です。
 
-Agent skills for designing, reviewing, and testing touch UI on iOS and Android, and for verifying Google Play release signing.
+Agent skills for mobile UI, device testing, Google Play signing and post-merge improvements to mobile skills.
 
 ## mobile-ui
 
@@ -22,6 +22,42 @@ Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの�
 
 [既存アプリの移行手順](plugins/mobile-release/skills/android-play-signing/references/existing-apps.md)では、署名元の調査、Macのキーチェーンへの移行、別媒体からの復元、切り戻しをアプリごとに確認します。`--compare` を使うと、移行前後のAABをPlay Consoleの同じアップロード証明書と照合できます。パッケージ名とバージョンコードは別途確認します。
 
+## mobile-feedback
+
+[`mobile-retrospective`](plugins/mobile-feedback/skills/mobile-retrospective/SKILL.md) は、マージしたアプリの変更から、モバイルスキルに足りなかった手順や、別のアプリでも使える検証方法を拾います。既存スキルの改善を優先します。
+
+**Git ワークフローの最後**で、マージ確認 → 後片付け → 導入先で必要な ACE・汎用振り返り → モバイルスキルの振り返り → 最終報告の順に進みます。ff-dev-toolkit は任意です。併用時は汎用の振り返り結果を再利用し、Git 操作やプロジェクトの知見記録を繰り返しません。
+
+| 観測したこと | 扱い |
+| --- | --- |
+| 予測型 Back のキャンセル時だけフォーカスの復元を確認し損ねた | `mobile-device-qa` の現行手順を照合し、不足なら検証例を追加する候補にする |
+| 複数のアプリでディープリンクのコールドスタート検証が必要になり、担当スキルがない | 発動条件と検証方法を独立させられる場合に新設を提案する |
+| PR レビューの重複、ビルド待ち、特定アプリの実装事情 | 汎用振り返りや各プロジェクトの知見整理に任せる |
+
+### 自動実行と手動実行
+
+Python 3 を使います。両ホストの `UserPromptSubmit` フックが、モバイル構成のある Git リポジトリで、作業完了時にだけ振り返るようエージェントに案内します。マージの確認と対象判定はエージェントが行います。フックは会話履歴を読まず、記録・通信・マージ操作もしません。ホストでフックの信頼確認が必要な場合は [実行内容](plugins/mobile-feedback/hooks/context.py) を確認してください。
+
+フックを使わない環境では、次の一文を導入先の Git ワークフローの末尾に置けます。
+
+> モバイルアプリの PR のマージを確認し、後片付けと所定の知見整理・汎用振り返りを終えたら、最終報告前に有効な `mobile-feedback:mobile-retrospective` を PR ごとに一度だけ実行する。自動実行の無効設定を尊重する。
+
+手動では「`mobile-retrospective` で、今回使ったモバイルスキルの改善点を振り返って」と依頼できます。マージ前は分析だけを行います。提案がなければ自動実行時の報告は増えません。
+
+- `LFT_MOBILE_RETROSPECTIVE=off` でモバイル分だけを停止できます。特殊なディレクトリ構成では `on` でリポジトリの構成判定を省略できます。
+- `RETROSPECTIVE_MODE=off` と `.asdd/config.json` の `features.retrospective=false` は `on` より優先します。`ask` では同じ作業で既に振り返りを承認した場合だけ自動実行します。
+
+### 提案から改善まで
+
+同じ論点はリポジトリと PR 番号で重複を除きます。既存スキルでは異なる PR が2件、新設では異なるリポジトリが2件になったら、既存のスキルや Issue・PR と照合します。提案には変更内容と検証例を添えます。実装は別の依頼で進め、採否を記録します。自動での起票、コード変更、配布は行いません。
+
+集計先はローカルの `~/.local/state/lft-mobile-plugins/candidates.sqlite3` です。論点とスキルの短い名前、改善・新設の区分、リポジトリ名のハッシュ、PR 番号、状態だけを保存します。アプリのコードやログは保存しません。両ホストで同じホームディレクトリを使うと集計を共有できます。
+
+```sh
+# このリポジトリから候補と状態を確認する
+python3 -I plugins/mobile-feedback/skills/mobile-retrospective/scripts/candidates.py list
+```
+
 ## インストール
 
 使うプラグインの追加コマンドを選んでください。
@@ -32,6 +68,7 @@ Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの�
 codex plugin marketplace add LFT-FARM/lft-mobile-plugins
 codex plugin add mobile-ui@lft-mobile-plugins
 codex plugin add mobile-release@lft-mobile-plugins
+codex plugin add mobile-feedback@lft-mobile-plugins
 ```
 
 **Claude Code**
@@ -40,6 +77,7 @@ codex plugin add mobile-release@lft-mobile-plugins
 claude plugin marketplace add LFT-FARM/lft-mobile-plugins
 claude plugin install mobile-ui@lft-mobile-plugins
 claude plugin install mobile-release@lft-mobile-plugins
+claude plugin install mobile-feedback@lft-mobile-plugins
 ```
 
 たとえば「写真一覧から詳細に開くときに写真を拡大して。AndroidではシステムBackで同じ位置に戻り、別の写真を同時押ししても詳細は一つだけ開くことを確認して」と依頼できます。

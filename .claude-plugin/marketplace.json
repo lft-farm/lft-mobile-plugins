@@ -15,6 +15,12 @@
       "source": "./plugins/mobile-release",
       "description": "Manage Google Play upload keys and verify Android App Bundle signatures.",
       "category": "development"
+    },
+    {
+      "name": "mobile-feedback",
+      "source": "./plugins/mobile-feedback",
+      "description": "Turn verified mobile development outcomes into improvements for LFT mobile skills after merge.",
+      "category": "development"
     }
   ],
   "description": "Agent skills for mobile UI, device testing, and release signing."

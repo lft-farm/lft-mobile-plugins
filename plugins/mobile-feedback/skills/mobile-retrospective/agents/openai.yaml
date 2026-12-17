@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Retrospective"
+  short_description: "Turn mobile QA and release evidence into skill improvements"
+  default_prompt: "Use $mobile-retrospective to identify gaps in the mobile skills used for this merged PR and propose a testable improvement."
