@@ -1,0 +1,4 @@
+interface:
+  display_name: "App Icon Check"
+  short_description: "Verify Android and iOS app icons before submission"
+  default_prompt: "Use $app-icon-check to verify store artwork, release artifacts and installed launcher icons before submission."

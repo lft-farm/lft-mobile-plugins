@@ -1,7 +1,7 @@
 {
   "name": "mobile-release",
-  "version": "0.1.0",
-  "description": "Manage Google Play upload keys and verify Android App Bundle signatures.",
+  "version": "0.2.0",
+  "description": "Check iOS and Android app icons before submission, manage Google Play upload keys and verify AAB signatures.",
   "author": {
     "name": "LFT-FARM"
   }
