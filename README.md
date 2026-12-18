@@ -16,6 +16,8 @@ Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの�
 
 ## mobile-release
 
+[app-icon-check](plugins/mobile-release/skills/app-icon-check/SKILL.md) は、初回申請・更新・再申請の前に、ストア掲載画像、提出物内のアイコン、端末のホーム画面とアプリ一覧を照合します。Android では AAB から作った APK の参照先をたどり、予備の画像に残った Unity ロゴも検出できます。iOS・iPadOS では対象の AppIcon、アーカイブ、処理済みビルドと端末の表示を確認します。
+
 [android-play-signing](plugins/mobile-release/skills/android-play-signing/SKILL.md) は、Google Play用の鍵の準備・照合・復旧を扱います。新規アプリではGoogleが管理するアプリ署名鍵とアプリごとに保管するアップロード鍵を使い分けます。既存アプリでは登録済みの証明書を先に確認します。
 
 「このAABがPlay Consoleのアップロード証明書と一致するか確認して」と依頼できます。付属の検証ツールはJDK 17以上で動作します。必要な入力はAABと公開証明書のSHA-256だけです。秘密鍵やパスワードをチャットに貼る必要はありません。

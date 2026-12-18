@@ -13,7 +13,7 @@
     {
       "name": "mobile-release",
       "source": "./plugins/mobile-release",
-      "description": "Manage Google Play upload keys and verify Android App Bundle signatures.",
+      "description": "Check iOS and Android app icons before submission, manage Google Play upload keys and verify AAB signatures.",
       "category": "development"
     },
     {
@@ -23,5 +23,5 @@
       "category": "development"
     }
   ],
-  "description": "Agent skills for mobile UI, device testing, and release signing."
+  "description": "Agent skills for mobile UI, device testing, app icons and release signing."
 }

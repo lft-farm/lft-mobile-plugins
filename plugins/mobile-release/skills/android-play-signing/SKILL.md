@@ -47,6 +47,8 @@ Restore the backup into an isolated private location without overwriting the ori
 
 ## Check the artifact
 
+When preparing a submission, also run [app-icon-check](../app-icon-check/SKILL.md) on the selected release. The certificate check covers signing only.
+
 Use the release variant's final application ID and version code from the built manifest. Compare them independently with the intended app and release. Run the included verifier from this skill directory with JDK 17+ using the upload SHA-256 from Play. Before first registration, compare with the approved local public certificate and label the result provisional.
 
 ```sh
