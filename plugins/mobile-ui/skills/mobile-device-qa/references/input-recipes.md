@@ -33,6 +33,6 @@ A minimum sequence is `A down → B down → A up → B up`. Use separate hit ta
 
 ## Results to record
 
-Record the OS version and navigation mode, simulator/emulator/device, input method, and expected versus observed outcome. Note which Back path was exercised. In a list/detail flow, record whether one Back action restored the same scroll position. Attach a screenshot, short recording, or test result when available. If a gesture lacks automation, use the same explicit sequence for a manual check and record the device observed.
+Record the OS version and navigation mode, simulator/emulator/device, input method, and expected versus observed outcome. Note which Back path was exercised. In a list/detail flow, record whether one Back action restored the same scroll position. Attach a screenshot, short recording, or test result when available. If a gesture lacks automation, ask for the same explicit sequence as described in [What still goes to the user](screen-operation.md#what-still-goes-to-the-user) and record the device observed.
 
 References: [Flutter integration tests](https://docs.flutter.dev/testing/integration-tests), [Flutter predictive Back](https://docs.flutter.dev/platform-integration/android/predictive-back), [Apple XCUIElement](https://developer.apple.com/documentation/xcuiautomation/xcuielement), [Compose predictive Back](https://developer.android.com/develop/ui/compose/system/predictive-back-setup).

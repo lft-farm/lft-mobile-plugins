@@ -10,7 +10,7 @@ Agent skills for mobile UI, device testing, Google Play signing and post-merge i
 | --- | --- |
 | [`mobile-motion`](plugins/mobile-ui/skills/mobile-motion/SKILL.md) | 動きの提案と実装。開始・終了・キャンセル・動きを減らす設定まで仕様に含める。 |
 | [`mobile-ui-review`](plugins/mobile-ui/skills/mobile-ui-review/SKILL.md) | セーフエリア、文字拡大、タッチ領域、キーボード、OSの戻る操作を確認する。 |
-| [`mobile-device-qa`](plugins/mobile-ui/skills/mobile-device-qa/SKILL.md) | 複数の指を使う操作やAndroidのシステムBackを検証する。iPadで自動タップがずれる場合は、黒帯を含む画面と入力の座標系を照合する。画面の操作が要る確認は、利用者に渡す前に、シミュレーター、実機の自動操作、Computer Use の順で[エージェントが済ませる](plugins/mobile-ui/skills/mobile-device-qa/references/screen-operation.md)。 |
+| [`mobile-device-qa`](plugins/mobile-ui/skills/mobile-device-qa/SKILL.md) | 複数の指を使う操作やAndroidのシステムBackを検証する。iPadで自動タップがずれる場合は、黒帯を含む画面と入力の座標系を照合する。画面の操作が要る確認は、シミュレーター、実機の自動操作、Computer Use の順で[エージェントが進める](plugins/mobile-ui/skills/mobile-device-qa/references/screen-operation.md)。残った操作だけを、正しい結果を添えて1つずつ利用者に頼む。Google Antigravity での導入は未確認。 |
 
 Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの実装・確認ポイントを収録しています。v0.1の実行例はFlutter、SwiftUI、Composeです。
 
