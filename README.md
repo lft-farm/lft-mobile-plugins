@@ -10,7 +10,7 @@ Agent skills for mobile UI, device testing, Google Play signing and post-merge i
 | --- | --- |
 | [`mobile-motion`](plugins/mobile-ui/skills/mobile-motion/SKILL.md) | 動きの提案と実装。開始・終了・キャンセル・動きを減らす設定まで仕様に含める。 |
 | [`mobile-ui-review`](plugins/mobile-ui/skills/mobile-ui-review/SKILL.md) | セーフエリア、文字拡大、タッチ領域、キーボード、OSの戻る操作を確認する。 |
-| [`mobile-device-qa`](plugins/mobile-ui/skills/mobile-device-qa/SKILL.md) | 複数の指を使う操作やAndroidのシステムBackを検証する。iPadで自動タップがずれる場合は、黒帯を含む画面と入力の座標系を照合する。画面の操作が要る確認は、シミュレーター、実機の自動操作、Computer Use の順で[エージェントが進める](plugins/mobile-ui/skills/mobile-device-qa/references/screen-operation.md)。残った操作だけを、正しい結果を添えて1つずつ利用者に頼む。Google Antigravity での導入は未確認。 |
+| [`mobile-device-qa`](plugins/mobile-ui/skills/mobile-device-qa/SKILL.md) | 複数の指を使う操作やAndroidのシステムBackを検証する。iPadで自動タップがずれる場合は、黒帯を含む画面と入力の座標系を照合する。画面の操作が要る確認は、シミュレーター、実機の自動操作、Computer Use の順で[エージェントが進める](plugins/mobile-ui/skills/mobile-device-qa/references/screen-operation.md)。残った操作だけを、正しい結果を添えて1つずつ利用者に頼む。 |
 
 Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの実装・確認ポイントを収録しています。v0.1の実行例はFlutter、SwiftUI、Composeです。
 
@@ -85,6 +85,18 @@ claude plugin install mobile-ui@lft-mobile-plugins
 claude plugin install mobile-release@lft-mobile-plugins
 claude plugin install mobile-feedback@lft-mobile-plugins
 ```
+
+**Google Antigravity**
+
+[公式の手順](https://antigravity.google/docs/plugins/)のとおり、プラグインのフォルダーを `~/.gemini/config/plugins/` に置きます。更新するときは、クローンしたフォルダーで `git pull` をしてから、最後の `cp` をもう一度実行します。
+
+```sh
+git clone https://github.com/LFT-FARM/lft-mobile-plugins.git
+mkdir -p ~/.gemini/config/plugins
+cp -R lft-mobile-plugins/plugins/mobile-ui ~/.gemini/config/plugins/
+```
+
+Antigravity でスキルが呼ばれるところまでは確かめていません。`mobile-release` と `mobile-feedback` は、Antigravity では試していません。
 
 たとえば「写真一覧から詳細に開くときに写真を拡大して。AndroidではシステムBackで同じ位置に戻り、別の写真を同時押ししても詳細は一つだけ開くことを確認して」と依頼できます。
 
