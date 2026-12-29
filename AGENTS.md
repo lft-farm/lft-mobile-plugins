@@ -14,7 +14,7 @@ Codex と Claude Code 向けに、iOS・Android アプリの開発と検証に�
 
 - [mobile-ui](plugins/mobile-ui/skills/) は画面遷移、タッチ操作、端末テストを扱う。入力のキャンセル、戻る操作、動きを減らす設定も確認する。
 - [mobile-release](plugins/mobile-release/skills/) は提出物のアイコンと Google Play 署名を扱う。アプリ署名鍵とアップロード鍵を区別し、移行時は復元と署名を確認するまで旧方式を維持する。
-- [mobile-feedback](plugins/mobile-feedback/skills/mobile-retrospective/SKILL.md) はモバイル固有の改善候補を扱う。汎用の振り返りは `ff-dev-toolkit` に任せ、同じ候補を二重に報告しない。候補の集計や提案だけで起票・実装・配布しない。
+- [mobile-feedback](plugins/mobile-feedback/skills/mobile-retrospective/SKILL.md) はモバイル固有の改善候補を扱う。汎用の振り返りは `ff-dev-toolkit` に任せ、同じ候補を二重に報告しない。マージ後にスキルの手順で効果が大きいと判断し、公開可能で重複のない改善だけを `lft-farm/lft-mobile-plugins` に自動起票する。その他は集計・提案までとし、振り返りから自動で実装・配布しない。
 
 ## 実装と検証
 

@@ -79,6 +79,9 @@ class MobileFeedback(unittest.TestCase):
         (self.repo / "Example.xcodeproj").mkdir()
         normal = self.hook()
         self.assertTrue(normal)
+        self.assertEqual(normal.count("auto-file a public issue in lft-farm/lft-mobile-plugins"), 1)
+        self.assertIn("Stay silent", normal)
+        self.assertNotIn("or post anything", normal)
         self.assertNotEqual(self.hook(RETROSPECTIVE_MODE="ask"), normal)
         self.assertIsNone(self.hook(RETROSPECTIVE_MODE="OFF", LFT_MOBILE_RETROSPECTIVE="on"))
         self.assertIsNone(self.hook(LFT_MOBILE_RETROSPECTIVE="off"))
@@ -97,6 +100,107 @@ class MobileFeedback(unittest.TestCase):
             return
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
+
+    def setup_filing(self):
+        self.item = dict(action="improve", skill="mobile-device-qa", topic="focus-after-cancel",
+                         repo="owner/private-project", pr=419)
+        self.cli("record", data=self.item)
+        self.args = ["file", self.item["topic"], "--impact", "major-omission",
+                     "--public-reviewed", "--unique-verified"]
+        self.draft = dict(title="戻る操作を中断したときのフォーカスを検証する",
+                          problem="予測型 Back を中断するとフォーカスを失った",
+                          benefit="入力画面のキーボード操作不能を検出できる",
+                          change="中断後にフォーカスを照合する",
+                          verify="中断して元の欄に入力できる", exclude="戻る操作を確定した場合")
+        self.history = self.home / "calls"
+        self.env["PATH"] = str(self.home) + os.pathsep + self.env["PATH"]
+        fake = self.home / "gh"
+        fake.write_text(f"#!{sys.executable}\n" + """
+import json, os, sys
+from pathlib import Path
+root = Path.home()
+endpoint = "repos/lft-farm/lft-mobile-plugins/issues"
+prefix = ["api", "--hostname", "github.com"]
+mode = os.getenv("MODE")
+with (root / "calls").open("a") as log:
+    if sys.argv[1:] == prefix + [endpoint + "?state=all&per_page=100", "--paginate", "--slurp"]:
+        print("GET", file=log)
+        if mode == "lookup-error":
+            sys.exit("sensitive-error")
+        pages = [[dict(body=None)]]
+        if (root / "issue").exists():
+            pages.append([json.loads((root / "issue").read_text())])
+        print(json.dumps(pages))
+    else:
+        assert sys.argv[1:] == prefix + [endpoint, "--method", "POST", "--input", "-"]
+        print("POST", file=log)
+        issue = json.load(sys.stdin)
+        issue["html_url"] = "https://github.com/lft-farm/lft-mobile-plugins/issues/123"
+        (root / "issue").write_text(json.dumps(issue))
+        if mode == "timeout":
+            sys.exit("sensitive-error")
+        print(json.dumps(issue))
+""")
+        fake.chmod(0o700)
+
+    def test_file_only_reviewed_high_impact_ready(self):
+        self.setup_filing()
+        self.cli(*self.args, data=self.draft, error=True)
+        self.cli("record", data=dict(self.item, pr=420))
+        for args in [self.args[:-1], self.args[:-2] + self.args[-1:],
+                     self.args[:3] + ["minor"] + self.args[4:]]:
+            self.cli(*args, data=self.draft, error=True)
+        for change in [dict(log="sensitive-log"), dict(verify=""), dict(problem="owner/private"),
+                       dict(title="sensitive-@handle"), dict(change="https://example.org")]:
+            self.cli(*self.args, data=dict(self.draft, **change), error=True)
+        for key in ["LFT_MOBILE_ISSUES", "RETROSPECTIVE_MODE", "LFT_MOBILE_RETROSPECTIVE"]:
+            self.env[key] = "OFF"
+            self.cli(*self.args, data=self.draft, error=True)
+            del self.env[key]
+        self.assertFalse(self.history.exists())
+        result = self.cli(*self.args, data=self.draft)
+        self.assertTrue(result["created"])
+        issue = load(self.home / "issue")
+        self.assertEqual(result["url"], issue["html_url"])
+        self.assertIn("mobile-device-qa", issue["title"])
+        self.assertIn("重大な見落としの防止", issue["body"])
+        self.assertIn("<!-- mobile-retrospective:focus-after-cancel -->", issue["body"])
+        for value in self.draft.values():
+            self.assertIn(value, issue["title"] + issue["body"])
+        for private in ["private-project", "419", "420"]:
+            self.assertNotIn(private, str(issue))
+        self.assertEqual(self.cli("list")[0]["status"], "proposed")
+        self.cli(*self.args, data=self.draft, error=True)
+        self.assertEqual(self.history.read_text().splitlines(), ["GET", "POST"])
+        self.assertNotIn(self.draft["title"].encode(), self.db.read_bytes())
+
+    def test_lookup_failure_and_closed_duplicate(self):
+        self.setup_filing()
+        self.cli("record", data=dict(self.item, pr=420))
+        self.env["MODE"] = "lookup-error"
+        self.cli(*self.args, data=self.draft, error=True)
+        self.assertEqual(self.cli("list")[0]["status"], "ready")
+        del self.env["MODE"]
+        (self.home / "issue").write_text(json.dumps(dict(
+            html_url="https://github.com/lft-farm/lft-mobile-plugins/issues/99",
+            body="<!-- mobile-retrospective:focus-after-cancel -->", state="closed")))
+        self.assertFalse(self.cli(*self.args, data=self.draft)["created"])
+        self.assertEqual(self.history.read_text().splitlines(), ["GET", "GET"])
+
+    def test_uncertain_post_reconciles_without_reposting(self):
+        self.setup_filing()
+        self.cli("record", data=dict(self.item, pr=420))
+        self.env["MODE"] = "timeout"
+        self.cli(*self.args, data=self.draft, error=True)
+        self.assertEqual(self.cli("list")[0]["status"], "filing")
+        issue = self.home / "issue"
+        saved = issue.read_text()
+        issue.unlink()
+        self.cli(*self.args, error=True)
+        issue.write_text(saved)
+        self.assertFalse(self.cli(*self.args)["created"])
+        self.assertEqual(self.cli("list")[0]["status"], "proposed")
+        self.assertEqual(self.history.read_text().splitlines(), ["GET", "POST", "GET", "GET"])
 
     def test_existing_skill_across_sessions(self):
         self.assertEqual(self.cli("list"), [])
