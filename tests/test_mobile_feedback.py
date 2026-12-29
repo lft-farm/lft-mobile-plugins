@@ -174,6 +174,39 @@ with (root / "calls").open("a") as log:
         self.assertEqual(self.history.read_text().splitlines(), ["GET", "POST"])
         self.assertNotIn(self.draft["title"].encode(), self.db.read_bytes())
 
+    def test_confirmed_correction_can_file_after_one_pr(self):
+        self.setup_filing()
+        self.args[3] = "incorrect-guidance"
+        draft = dict(self.draft, guidance="中断後に同じ画面なら合格とする",
+                     expected="入力を継続する仕様なので元の入力欄にフォーカスが必要")
+        for missing in ("guidance", "expected"):
+            self.cli(*self.args, data={k: v for k, v in draft.items() if k != missing}, error=True)
+        self.cli(*self.args, data=dict(draft, guidance="sensitive-owner/project"), error=True)
+        self.env["LFT_MOBILE_ISSUES"] = "off"
+        self.cli(*self.args, data=draft, error=True)
+        del self.env["LFT_MOBILE_ISSUES"]
+        self.assertFalse(self.history.exists())
+        self.assertTrue(self.cli(*self.args, data=draft)["created"])
+        issue = load(self.home / "issue")
+        for value in ("誤った手順の訂正", draft["guidance"], draft["expected"]):
+            self.assertIn(value, issue["body"])
+        self.assertEqual(self.cli("list")[0]["status"], "proposed")
+        self.cli(*self.args, data=draft, error=True)
+        self.assertEqual(self.history.read_text().splitlines(), ["GET", "POST"])
+
+    def test_correction_cannot_bypass_new_skill_or_closed_decisions(self):
+        self.setup_filing()
+        self.args[3] = "incorrect-guidance"
+        draft = dict(self.draft, guidance="現行の指示", expected="期待結果と根拠")
+        for status in ("done", "dismissed"):
+            self.cli("status", self.item["topic"], status)
+            self.cli(*self.args, data=draft, error=True)
+        self.args[1] = "new-topic"
+        for repo in ("owner/one", "owner/two"):
+            self.cli("record", data=dict(self.item, topic=self.args[1], action="new", repo=repo))
+            self.cli(*self.args, data=draft, error=True)
+        self.assertFalse(self.history.exists())
+
     def test_lookup_failure_and_closed_duplicate(self):
         self.setup_filing()
         self.cli("record", data=dict(self.item, pr=420))
