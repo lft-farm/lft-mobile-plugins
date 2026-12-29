@@ -51,7 +51,9 @@ def instruction(event):
         "Only if this turn completes a confirmed mobile app PR merge, after cleanup and any "
         "configured ACE and ff-dev-toolkit retrospective, apply mobile-feedback:mobile-retrospective "
         f"once per PR using {skill}. Reuse previous observations. Skip knowledge-only, skill-only "
-        "and non-mobile work. Do not restart the workflow or post anything. "
+        "and non-mobile work. Do not restart the workflow. Only for verified high-impact improvements, "
+        "follow the skill's checks to auto-file a public issue in lft-farm/lft-mobile-plugins. "
+        "No other posts. "
         "If proposing a mobile skill change, follow the skill's final report format. "
         "Show mobile proposals first and distinguish them from any general workflow result. "
         "Stay silent when there is no actionable mobile skill proposal." + condition

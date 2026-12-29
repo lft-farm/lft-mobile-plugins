@@ -1,7 +1,7 @@
 {
   "name": "mobile-feedback",
-  "version": "0.1.1",
-  "description": "Turn verified mobile development outcomes into improvements for LFT mobile skills after merge.",
+  "version": "0.2.0",
+  "description": "Review merged mobile work and automatically file public LFT Mobile Plugins issues for verified high-impact skill improvements.",
   "author": {
     "name": "LFT-FARM"
   },
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "LFT Mobile Feedback",
     "shortDescription": "Post-merge improvements for mobile skills",
-    "longDescription": "Turn verified mobile development outcomes into improvements for LFT mobile skills after merge.",
+    "longDescription": "Review merged mobile work and automatically file public LFT Mobile Plugins issues for verified high-impact skill improvements.",
     "developerName": "LFT-FARM",
     "category": "Development"
   }
