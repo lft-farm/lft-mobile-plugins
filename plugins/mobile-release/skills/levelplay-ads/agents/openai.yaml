@@ -1,0 +1,4 @@
+interface:
+  display_name: "LevelPlay 広告の実装と診断"
+  short_description: "iOS・Androidの広告導入、配信元の設定、実機での不配信の切り分けを支援"
+  default_prompt: "$levelplay-ads で、このアプリの配布条件と広告の実装、配信設定を照合し、表示まで確認してください。"
