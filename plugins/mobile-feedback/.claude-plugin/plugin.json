@@ -1,6 +1,6 @@
 {
   "name": "mobile-feedback",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Review merged mobile work and automatically file public LFT Mobile Plugins issues for verified high-impact skill improvements.",
   "author": {
     "name": "LFT-FARM"

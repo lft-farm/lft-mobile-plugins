@@ -15,7 +15,9 @@ REPOSITORY = "lft-farm/lft-mobile-plugins"
 ISSUES = f"repos/{REPOSITORY}/issues"
 DISABLED = {"off", "0", "false", "no", "none", "disabled"}
 UNSAFE_TEXT = re.compile(r"[/\\@#<>`]|[\w.-]+\.[a-zA-Z]{2,}\b|[a-zA-Z0-9_-]{32,}")
-IMPACTS = {"major-omission": "重大な見落としの防止", "repeated-rework": "繰り返す大きな手戻りの削減"}
+CORRECTION = "incorrect-guidance"
+IMPACTS = {"major-omission": "重大な見落としの防止", "repeated-rework": "繰り返す大きな手戻りの削減",
+           CORRECTION: "誤った手順の訂正"}
 ISSUE_FIELDS = {"problem": "実測した条件と結果", "benefit": "防げる問題と再利用先",
                 "change": "変更案", "verify": "受け入れ条件", "exclude": "対象外の例"}
 
@@ -67,7 +69,10 @@ def record(db, item):
 
 def issue_payload(candidate, marker, impact):
     draft = json.load(sys.stdin)
-    if not isinstance(draft, dict) or set(draft) != {"title", *ISSUE_FIELDS}:
+    fields = ISSUE_FIELDS
+    if impact == CORRECTION:
+        fields = {"guidance": "誤りのある現行の指示", "expected": "正しい判断とその根拠", **ISSUE_FIELDS}
+    if not isinstance(draft, dict) or set(draft) != {"title", *fields}:
         raise ValueError
     # The agent must also review the wording. Do not accept pasted links, paths or logs.
     for value in draft.values():
@@ -76,7 +81,7 @@ def issue_payload(candidate, marker, impact):
             raise ValueError
     skill = slug(candidate["skill"])
     kind = "既存スキルの強化" if candidate["action"] == "improve" else "新規スキルの追加"
-    sections = [f"## {label}\n\n{draft[key]}" for key, label in ISSUE_FIELDS.items()]
+    sections = [f"## {label}\n\n{draft[key]}" for key, label in fields.items()]
     return {"title": f"[{skill}] {draft['title']}",
             "body": "\n\n".join([f"{kind}（{IMPACTS[impact]}）", *sections, marker])}
 
@@ -94,7 +99,14 @@ def file_issue(db, topic, impact):
         if os.getenv(key, "").strip().lower() in DISABLED:
             raise ValueError
     candidate = next(summary(db, topic), None)
-    if not candidate or candidate["status"] not in ("ready", "filing"):
+    if not candidate:
+        raise ValueError
+    allowed = {"ready", "filing"}
+    if impact == CORRECTION:
+        if candidate["action"] != "improve":
+            raise ValueError
+        allowed.add("tracking")
+    if candidate["status"] not in allowed:
         raise ValueError
     marker = f"<!-- mobile-retrospective:{topic} -->"
     pending = candidate["status"] == "filing"
