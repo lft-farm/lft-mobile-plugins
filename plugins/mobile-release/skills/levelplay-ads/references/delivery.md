@@ -1,6 +1,6 @@
 # 配信の切り分け
 
-1 台・1 回の起動・1 枠を単位にする。記録には OS、インストール元、アプリ ID、版とビルド、時刻とタイムゾーン、画面、設定の変更時点を添える。別端末のログ、広告 SDK のテスト、公開版の結果を混ぜない。
+1 台・1 回の起動・1 枠を単位にする。記録には OS、インストール元、アプリ ID、版とビルド、時刻とタイムゾーン、画面、設定の変更時点を添える。別端末のログ、広告 SDK のテスト、公開版の結果を混ぜない。公開前の版で再現するときは、先に [テスト広告の確認](test-ads.md) を通す。
 
 ## 配信元と成果物
 
@@ -8,13 +8,13 @@
 | --- | --- |
 | ストア | 提供元、Apple ID またはパッケージ、ストア URL、対象地域、公開版。端末の同一ビルド番号だけで配布経路を断定しない。開発元サイトに対応した app-ads.txt の取得結果と各社指定行を照合する。HTTP 200 は配信元での確認完了を意味しない。 |
 | LevelPlay | アカウント、アプリ、OS、App Key、形式、Ad Unit ID、配信グループの地域、対象ユーザー、停止・上限・入札元。アカウントに接続済みでもアプリやグループが無効な場合がある。 |
-| 配信元 | 同じストア ID のアプリ、OS 別の Game ID または App ID、形式が一致する有効な Placement ID、審査・ポリシー・テスト端末。Meta は入札を通す。収益レポートの再認証警告だけで配信停止と断定しない。 |
+| 配信元 | 同じストア ID のアプリ、OS 別の Game ID または App ID、形式が一致する有効な Placement ID、審査・ポリシー。テスト端末は登録の有無だけでなく、[効いているか](test-ads.md#照らすこと)を照らす。Meta は入札を通す。収益レポートの再認証警告だけで配信停止と断定しない。 |
 | iOS | 書き出しとロックファイル、提出 IPA の Info.plist、SDK・アダプターのシンボル、PrivacyInfo.xcprivacy、SKAdNetwork、起動ログ。動的なものは otool -L で依存をたどり、アプリ内の実体と署名を確認。静的なものはファイル名だけで判定しない。 |
 | Android | 配布 variant の runtimeClasspath、結合後の Manifest、縮小後の DEX、AAB 由来の配信 APK、署名とインストール元。広告 ID 権限、対象年齢、Play の広告・データセーフティ申告と整合させる。 |
 
 既存の枠に配信元を足すときは、Unity Ads 側の Apps でストア ID を検索し、重複作成を避ける。アプリ内で必要な形式だけを選ぶ。初期選択の Rewarded と Interstitial に注意。任意の追加データ共有は個別の依頼がある場合だけ選択する。LevelPlay の Instances に Game ID と Placement ID を対応付け、Mediation の対象グループを再取得する。追加のために既存の配信元を無効にしない。
 
-**配信元の寿命**　[Unity の終了告知](https://unity.com/products/ironsource-ads-sunset) では 2026-12-31 に ironSource Exchange の配信が終了する。LevelPlay のメディエーションと区別し、終了する配信元に依存させない。Unity Ads には別途 SDK とアダプター、管理画面の接続が要る。[iOS 統合](https://docs.unity.com/en-us/grow/levelplay/sdk/ios/networks/guides/unity-ads) と [Android 統合](https://docs.unity.com/en-us/grow/levelplay/sdk/android/networks/guides/unity-ads) の現行の組合せを確認する。
+**配信元の寿命**　[Unity の終了告知](https://unity.com/products/ironsource-ads-sunset) では 2026-12-31 に ironSource Exchange が終了し、ironSource Ads の SDK も広告を配信しなくなる。LevelPlay のメディエーションと区別し、終了する配信元に依存させない。Unity Ads には別途 SDK とアダプター、管理画面の接続が要る。[iOS 統合](https://docs.unity.com/en-us/grow/levelplay/sdk/ios/networks/guides/unity-ads) と [Android 統合](https://docs.unity.com/en-us/grow/levelplay/sdk/android/networks/guides/unity-ads) の現行の組合せを確認する。
 
 ## ログと画面
 

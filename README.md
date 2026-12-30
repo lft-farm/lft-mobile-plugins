@@ -16,7 +16,7 @@ Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの�
 
 ## mobile-release
 
-[levelplay-ads](plugins/mobile-release/skills/levelplay-ads/SKILL.md) は iOS・Android の広告配信を扱います。「公開版でバナーが出ない原因を調べて」「Unity Ads を同じ広告枠に追加して」といった依頼で、配布条件、SDK と配信設定、実機での取得と表示を順に確認します。アプリごとの広告形式や子ども向け設定を維持します。
+[levelplay-ads](plugins/mobile-release/skills/levelplay-ads/SKILL.md) は iOS・Android の広告配信を扱います。「公開版でバナーが出ない原因を調べて」「Unity Ads を同じ広告枠に追加して」といった依頼で、配布条件、SDK と配信設定、実機での取得と表示を順に確認します。アプリごとの広告形式や子ども向け設定を維持します。TestFlight などの公開前の版では、テスト広告が出ると[確かめられるまで](plugins/mobile-release/skills/levelplay-ads/references/test-ads.md)、開発者やテスターに広告の視聴を頼みません。
 
 [app-icon-check](plugins/mobile-release/skills/app-icon-check/SKILL.md) は、初回申請・更新・再申請の前に、ストア掲載画像、提出物内のアイコン、端末のホーム画面とアプリ一覧を照合します。Android では AAB から作った APK の参照先をたどり、予備の画像に残った Unity ロゴも検出できます。iOS・iPadOS では対象の AppIcon、アーカイブ、処理済みビルドと端末の表示を確認します。
 
