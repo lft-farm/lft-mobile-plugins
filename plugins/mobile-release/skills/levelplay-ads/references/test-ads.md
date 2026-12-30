@@ -38,8 +38,8 @@
 LevelPlay と配信元の設定は別々。両方を照らす。
 
 - **LevelPlay**　Settings の Test devices で対象アプリを選び、端末の行で広告の出し手と広告枠を選んで「Test ads」にする。端末を足しただけで出し手が未選択なら「いいえ」。選んでいない広告枠には本物が出うるので、確認中に表示されうる枠はすべて選ぶ。[24 時間以内に戻る](https://docs.unity.com/en-us/grow/levelplay/platform/get-started/integration-testing)ので、見る直前に読み直す。資料にあるのは「選んだ出し手の広告だけが届く」ことまでで、中身がテスト広告になるとは書かれていない。
-- **Unity Ads**　端末の登録は必須。LevelPlay への登録とは別で、Monetization の Testing または Settings の Test devices にある。登録した端末だけテストモードになるという説明は [Google の連携資料](https://developers.google.com/admob/ios/mediation/unity)にあり、Unity の資料は登録の必要までしか書いていない。そのため、1 本目でテスト広告だと見分けられるまで合格にしない。
-- **Unity Ads の全端末テストモード**　公開版がまだ無いアプリだけで使う。「Override client test mode」を有効にし、「Force test mode ON for all devices」を選ぶ。公開中の版があると、その利用者にもテスト広告が出る。置き場所は資料で分かれ、[プロジェクトの Settings](https://docs.unity.com/en-us/grow/ads/optimization/test-ads-integration)と [Settings の Test devices](https://docs.unity.com/en-us/ads-ios/4.22.0/sdk-integration/test-integration) の 2 通りある。どちらにも無ければ使わず、端末の登録と LevelPlay の「Test ads」をそろえる。
+- **Unity Ads**　端末の登録は必須。LevelPlay への登録とは別で、Monetization の Testing または Settings の Test devices にある。登録した端末だけテストモードになるという説明は [Google の連携資料](https://developers.google.com/admob/ios/mediation/unity)にあり、Unity の資料は登録の必要までしか書いていない。登録済みで 1 と 2 も「はい」なら、見る前の確認ではここを「はい」とする。1 本目がテスト広告と見分けられなければ「いいえ」に戻し、原因が分かるまで次を見ない。
+- **Unity Ads の全端末テストモード**　公開版がまだ無いアプリだけで使う。「Override client test mode」を有効にし、「Force test mode ON for all devices」を選ぶ。公開中の版があると、その利用者にもテスト広告が出る。置き場所は資料で分かれる（[プロジェクトの Settings](https://docs.unity.com/en-us/grow/ads/optimization/test-ads-integration)、[Settings の Test devices](https://docs.unity.com/en-us/ads-ios/4.22.0/sdk-integration/test-integration)、上の Google の資料では Monetization の Testing）。どこにも無ければ使わず、端末の登録と LevelPlay の「Test ads」をそろえる。
 - **ほかの配信元**　その会社の公式資料にある方法で、端末をテスト用にする。方法が分からない配信元は「いいえ」。
 - **配信元が複数**　1 つだけテストにしても、ほかから本物が届きうる。全部をテストにするか、テスト設定を確かめた 1 つに LevelPlay の「Test ads」で絞る。
 - **ironSource Ads**　専用のテスト端末は、ほかの配信元には効かない。SDK の配信は 2026-12-31 で止まる（[配信元の寿命](delivery.md#配信元と成果物)）ため、以後の確認には使わない。
