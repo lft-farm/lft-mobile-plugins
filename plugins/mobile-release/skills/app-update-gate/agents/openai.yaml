@@ -1,0 +1,4 @@
+interface:
+  display_name: "更新の案内と、古い版の停止"
+  short_description: "iOS・Androidで古い版に更新を案内し、必要なら止める。強さをリリースごとに選ぶ"
+  default_prompt: "$app-update-gate で、このアプリに更新の案内と停止を組み込むか、次のリリースの強さを提案してください。"

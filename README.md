@@ -1,8 +1,8 @@
 # LFT Mobile Plugins
 
-iOS・Androidアプリの画面遷移、タッチ操作、端末テスト、Google Playの署名、LevelPlay広告の実装と診断、開発後のスキル改善に使う、CodexとClaude Code向けのプラグイン集です。
+iOS・Androidアプリの画面遷移、タッチ操作、端末テスト、Google Playの署名、LevelPlay広告の実装と診断、古い版への更新の案内と停止、開発後のスキル改善に使う、CodexとClaude Code向けのプラグイン集です。
 
-Agent skills for mobile UI, device testing, Google Play signing, LevelPlay ads and post-merge improvements to mobile skills.
+Agent skills for mobile UI, device testing, Google Play signing, LevelPlay ads, update prompts for old versions and post-merge improvements to mobile skills.
 
 ## mobile-ui
 
@@ -25,6 +25,10 @@ Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの�
 「このAABがPlay Consoleのアップロード証明書と一致するか確認して」と依頼できます。付属の検証ツールはJDK 17以上で動作します。必要な入力はAABと公開証明書のSHA-256だけです。秘密鍵やパスワードをチャットに貼る必要はありません。
 
 [既存アプリの移行手順](plugins/mobile-release/skills/android-play-signing/references/existing-apps.md)では、署名元の調査、Macのキーチェーンへの移行、別媒体からの復元、切り戻しをアプリごとに確認します。`--compare` を使うと、移行前後のAABをPlay Consoleの同じアップロード証明書と照合できます。パッケージ名とバージョンコードは別途確認します。
+
+[app-update-gate](plugins/mobile-release/skills/app-update-gate/SKILL.md) は、古い版を使う人に更新を案内し、安全上の問題があれば一部の機能かアプリ全体を止める仕組みを扱います。「このアプリに強制アップデートを入れて」という依頼では、止める機能を確認してから組み込み、端末と提出物まで確かめます。「2.3.0 をリリースする」という依頼では、[案内、機能停止、全面停止のどれにするか](plugins/mobile-release/skills/app-update-gate/references/choose-strength.md)を根拠つきで1つ提案します。了承なしに停止を設定しません。
+
+どの技術で作ったアプリも同じ判定になるよう、[動きの決まり](plugins/mobile-release/skills/app-update-gate/references/rules.md)と[共通のテストデータ](plugins/mobile-release/skills/app-update-gate/assets/cases.json)を置いています。見本のコードは、実際のアプリで動かした Swift から始めています。版の設定を配信するサーバーは含みません。
 
 ## mobile-feedback
 

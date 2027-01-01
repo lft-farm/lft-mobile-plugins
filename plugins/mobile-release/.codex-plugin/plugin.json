@@ -1,15 +1,15 @@
 {
   "name": "mobile-release",
-  "version": "0.4.0",
-  "description": "Check app icons, manage Play signing and implement or diagnose LevelPlay ads for iOS and Android.",
+  "version": "0.5.0",
+  "description": "Check app icons, manage Play signing, implement or diagnose LevelPlay ads, and prompt or require updates of old versions for iOS and Android.",
   "author": {
     "name": "LFT-FARM"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "LFT Mobile Release",
-    "shortDescription": "App icons, Play signing and LevelPlay ads",
-    "longDescription": "Check app icons, manage Play signing and implement or diagnose LevelPlay ads for iOS and Android.",
+    "shortDescription": "App icons, Play signing, LevelPlay ads and update prompts",
+    "longDescription": "Check app icons, manage Play signing, implement or diagnose LevelPlay ads, and prompt or require updates of old versions for iOS and Android.",
     "developerName": "LFT-FARM",
     "category": "Development"
   }
