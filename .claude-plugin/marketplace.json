@@ -13,7 +13,7 @@
     {
       "name": "mobile-release",
       "source": "./plugins/mobile-release",
-      "description": "Check app icons, manage Play signing and implement or diagnose LevelPlay ads for iOS and Android.",
+      "description": "Check app icons, manage Play signing, implement or diagnose LevelPlay ads, and prompt or require updates of old versions for iOS and Android.",
       "category": "development"
     },
     {
@@ -23,5 +23,5 @@
       "category": "development"
     }
   ],
-  "description": "Agent skills for mobile UI, device testing, app icons, release signing and LevelPlay ads."
+  "description": "Agent skills for mobile UI, device testing, app icons, release signing, LevelPlay ads and update prompts."
 }
