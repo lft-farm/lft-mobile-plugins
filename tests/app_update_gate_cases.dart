@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -107,12 +108,16 @@ void main() {
     expect(answer, isA<UpdateFailure>());
   });
 
-  test('公開用は本番の ID、開発用は動作確認用を読む', () {
+  // Python の側で、公開用と同じ定数と差し替えの値を渡して、もう一度動かす
+  test('接続先: 公開用は本番の ID を読み、差し替えられない。開発用は動作確認用を読む', () {
     String? path(Uri? url) => url?.path;
     expect(path(UpdateDestinations.productionFeedFor(TargetPlatform.iOS)), '/v1/apple/APP_STORE_ID');
     expect(path(UpdateDestinations.productionFeedFor(TargetPlatform.android)), '/v1/play/com.example.app');
-    expect(path(UpdateDestinations.feedFor(TargetPlatform.iOS)), '/v1/test/ios');
-    expect(path(UpdateDestinations.feedFor(TargetPlatform.android)), '/v1/test/android');
+    expect(path(UpdateDestinations.feedFor(TargetPlatform.iOS)),
+        kReleaseMode ? '/v1/apple/APP_STORE_ID' : '/v1/test/ios');
+    expect(path(UpdateDestinations.feedFor(TargetPlatform.android)),
+        kReleaseMode ? '/v1/play/com.example.app' : '/v1/test/android');
+    expect(UpdateDestinations.intervals.afterSuccess, const Duration(hours: 1));
   });
 
   test('違う先から読んだ記録は使わない。「あとで」は読み戻しても効く', () async {

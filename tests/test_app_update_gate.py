@@ -76,6 +76,16 @@ dev_dependencies:
 
 @unittest.skipUnless(shutil.which("flutter"), "flutter がないので、Flutter の見本を確かめられない")
 class FlutterSampleTests(unittest.TestCase):
+    def run_tests(self, project, *options):
+        """通ったテストの件数を、名前のコロンの前ごとに返す。"""
+        result = subprocess.run(["flutter", "test", "--reporter", "json", *options], cwd=project,
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
+        names = {event["test"]["id"]: event["test"]["name"] for event in events if event["type"] == "testStart"}
+        return Counter(names[event["testID"]].split(":")[0] for event in events
+                       if event["type"] == "testDone" and event["result"] == "success" and not event["skipped"])
+
     def test_sample_passes_every_case(self):
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder)
@@ -84,13 +94,12 @@ class FlutterSampleTests(unittest.TestCase):
             shutil.copy(FLUTTER_DRIVER, project / "test/cases_test.dart")
             shutil.copy(CASES, project / "test")
             (project / "pubspec.yaml").write_text(FLUTTER_PROJECT, encoding="utf-8")
-            result = subprocess.run(["flutter", "test", "--reporter", "json"], cwd=project,
-                                    text=True, capture_output=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
-        names = {event["test"]["id"]: event["test"]["name"] for event in events if event["type"] == "testStart"}
-        passed = Counter(names[event["testID"]].split(":")[0] for event in events
-                         if event["type"] == "testDone" and event["result"] == "success" and not event["skipped"])
+            passed = self.run_tests(project)
+            # `kReleaseMode` が見る定数を渡し、公開用のビルドと同じ枝を通す
+            release = self.run_tests(project, "--plain-name=接続先:", "--dart-define=dart.vm.product=true",
+                                     "--dart-define=UPDATE_FEED_URL=https://example.com/override",
+                                     "--dart-define=UPDATE_INTERVAL_SECONDS=5")
+        self.assertEqual(release["接続先"], 1)
         cases = json.loads(CASES.read_text(encoding="utf-8"))
         self.assertEqual({group: passed[group] for group in GROUPS}, {group: len(cases[group]) for group in GROUPS})
 
