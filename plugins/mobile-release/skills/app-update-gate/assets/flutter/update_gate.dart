@@ -116,7 +116,7 @@ class UpdateGate extends ChangeNotifier with WidgetsBindingObserver {
   );
 
   /// 読み始める。起動したとき、前面に戻ったときと、前面に出したままの間は1時間ごとに読む。
-  /// 画面を出したあとに1回呼ぶ。
+  /// 画面を出したあとに呼ぶ。何度呼んでもよい。
   void watch() {
     if (_isWatching || _isDisposed || _reader == null) return;
     _isWatching = true;

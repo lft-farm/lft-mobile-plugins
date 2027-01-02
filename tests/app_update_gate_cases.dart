@@ -1,11 +1,18 @@
 // 共通のテストデータを、Flutter の見本に全件通す。`test_app_update_gate.py` が、見本と一緒に一時的なプロジェクトへ写して動かす。
 // テストの名前は「項目: 名前」。項目ごとの件数を、Python の側で数える。
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:update_gate_sample/app_version.dart';
 import 'package:update_gate_sample/update_answer.dart';
+import 'package:update_gate_sample/update_destinations.dart';
+import 'package:update_gate_sample/update_feed.dart';
 import 'package:update_gate_sample/update_gate.dart';
 import 'package:update_gate_sample/update_record.dart';
 import 'package:update_gate_sample/update_record_store.dart';
@@ -49,7 +56,8 @@ void main() {
       now,
     );
     expect(outcome.name, item['outcome']);
-    expect(record.settings?.toJson(), _settings(item['settings'])?.toJson());
+    // 見本で読み直したものとではなく、データとじかに比べる。理由の欠落なども見つけるため
+    expect(record.settings?.toJson(), item['settings']);
     final isSuccess = const ['adopted', 'noSettings'].contains(item['outcome']);
     expect(record.lastSuccess, isSuccess ? now : null);
   });
@@ -75,38 +83,105 @@ void main() {
     expect(notice?.kind.name, item['shows']);
   });
 
-  // データにはないが、画面から使うまとめ役も、ここで一緒にコンパイルして確かめる
-  test('保存した停止は、通信する前から効く', () {
-    final record = UpdateRecord(source: _Reader().source);
-    record.receive(UpdateResponse(200, utf8.encode(jsonEncode(_block))), now);
-    final gate = UpdateGate(version: '1.0.0', reader: _Reader(), store: _Store(jsonEncode(record.toJson())));
-    expect(gate.isBlocked, isTrue);
-    gate.dispose();
+  // ここから下は、データにない決まりと、通信、保存、画面をつなぐ部分
+
+  test('応答は16,384バイトまで読む', () {
+    const body = '{"schema":1,"revision":1,"latest":null,"minimum":null,"enforcement":null,"message":null}';
+    UpdateOutcome receive(int length) =>
+        UpdateRecord(source: '').receive(UpdateResponse(200, utf8.encode(body.padRight(length))), now);
+    expect(receive(16384), UpdateOutcome.adopted);
+    expect(receive(16385), UpdateOutcome.malformed);
+  });
+
+  testWidgets('少しずつ届き続けても、合計10秒で打ち切る', (tester) async {
+    final body = StreamController<List<int>>();
+    final client = MockClient.streaming((_, __) async => http.StreamedResponse(body.stream, 200));
+    UpdateAnswer? answer;
+    unawaited(UpdateFeed(Uri.https('example.com'), newClient: () => client).read().then((value) => answer = value));
+    for (var second = 1; second <= 9; second++) {
+      await tester.pump(const Duration(seconds: 1));
+      body.add([0x20]);
+    }
+    expect(answer, isNull);
+    await tester.pump(const Duration(seconds: 1));
+    expect(answer, isA<UpdateFailure>());
+  });
+
+  test('公開用は本番の ID、開発用は動作確認用を読む', () {
+    String? path(Uri? url) => url?.path;
+    expect(path(UpdateDestinations.productionFeedFor(TargetPlatform.iOS)), '/v1/apple/APP_STORE_ID');
+    expect(path(UpdateDestinations.productionFeedFor(TargetPlatform.android)), '/v1/play/com.example.app');
+    expect(path(UpdateDestinations.feedFor(TargetPlatform.iOS)), '/v1/test/ios');
+    expect(path(UpdateDestinations.feedFor(TargetPlatform.android)), '/v1/test/android');
+  });
+
+  test('違う先から読んだ記録は使わない。「あとで」は読み戻しても効く', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferencesUpdateRecordStore(await SharedPreferences.getInstance());
+    final reader = _Reader()..respond({'revision': 1, 'latest': '2.0.0', 'minimum': null, 'enforcement': null, 'message': null});
+    UpdateGate open() => UpdateGate(version: '1.0.0', reader: reader, store: store, now: () => now);
+
+    final first = open();
+    await first.readNow();
+    first.postpone(first.notice!);
+    final second = open();
+    expect((second.stage, second.notice), (UpdateStage.notice, null));
+    reader.source = 'https://example.com/v1/test/android';
+    expect(open().stage, UpdateStage.normal);
+  });
+
+  testWidgets('読んだ停止は、通信できない次の起動でも効き、解除を読むと解ける', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PreferencesUpdateRecordStore(await SharedPreferences.getInstance());
+    final reader = _Reader();
+    var time = now;
+    UpdateGate open() => UpdateGate(version: '1.0.0', reader: reader, store: store, now: () => time);
+
+    final first = open();
+    reader.respond({
+      'revision': 1, 'minimum': '2.0.0', 'enforcement': 'block', 'message': {'ja': '理由', 'en': null}, //
+    });
+    first.watch();
+    expect(first.isBlocked, isFalse, reason: '通信を待たない');
+    await tester.pump();
+    expect(first.isBlocked, isTrue);
+    first.dispose();
+
+    reader.answer = const UpdateFailure('');
+    time = time.add(const Duration(minutes: 1));
+    final second = open();
+    expect(second.isBlocked, isTrue, reason: '通信する前から効く');
+    expect(second.reasonFor(const Locale('ja')), '理由');
+    expect(second.reasonFor(const Locale('en')), isNull, reason: '別の言語で代えない');
+    var changes = 0;
+    second.addListener(() => changes++);
+    second.watch();
+    await tester.pump();
+    expect((second.isBlocked, changes, reader.reads), (true, 0, 2), reason: '通信できなくても続く');
+
+    reader.respond({'revision': 2, 'minimum': null, 'enforcement': null, 'message': null});
+    time = time.add(const Duration(hours: 1));
+    await tester.pump(const Duration(hours: 1));
+    expect((second.isStopped, changes, reader.reads), (false, 1, 3), reason: '前面のまま1時間で読み直す');
+    second.dispose();
   });
 }
 
-const _block = {
-  'schema': 1, 'revision': 1, 'latest': null, 'minimum': '2.0.0', 'enforcement': 'block', 'message': null, //
-};
-
 class _Reader implements UpdateReader {
-  @override
-  String get source => 'https://example.com/v1/test/ios';
+  UpdateAnswer answer = const UpdateFailure('');
+  int reads = 0;
+
+  void respond(Map<String, Object?> settings) =>
+      answer = UpdateResponse(200, utf8.encode(jsonEncode({'schema': 1, 'latest': null, ...settings})));
 
   @override
-  Future<UpdateAnswer> read() => throw StateError('通信しない');
-}
-
-class _Store implements UpdateRecordStore {
-  _Store(this._saved);
-
-  final String _saved;
+  String source = 'https://example.com/v1/test/ios';
 
   @override
-  UpdateRecord load() => UpdateRecord.fromJson(jsonDecode(_saved) as Map<String, Object?>);
-
-  @override
-  Future<void> save(UpdateRecord record) => throw StateError('保存しない');
+  Future<UpdateAnswer> read() async {
+    reads++;
+    return answer;
+  }
 }
 
 UpdateSettings? _settings(Object? json) => json == null ? null : UpdateSettings.fromJson(json);

@@ -108,6 +108,12 @@ class PublicContentTests(unittest.TestCase):
             self.assertLessEqual(hosts, allowed, file)
             self.assertNotRegex(text, r"com\.lftfarm|/apple/\d|\bid\d{9,}", str(file))
 
+    def test_flutter_destinations_are_placeholders(self):
+        text = (SKILL / "assets/flutter/update_destinations.dart").read_text(encoding="utf-8")
+        self.assertEqual(dict(re.findall(r"static const String (_\w+) = '(.*)';", text)),
+                         {"_feed": "https://example.com/v1", "_appleId": "APP_STORE_ID",
+                          "_androidPackage": "com.example.app"})
+
 
 if __name__ == "__main__":
     unittest.main()
