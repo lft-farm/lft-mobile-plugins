@@ -28,7 +28,7 @@ Swift／SwiftUI、Kotlin／Jetpack Compose、Flutter、React Native、Unityの�
 
 [app-update-gate](plugins/mobile-release/skills/app-update-gate/SKILL.md) は、古い版を使う人に更新を案内し、安全上の問題があれば一部の機能かアプリ全体を止める仕組みを扱います。「このアプリに強制アップデートを入れて」という依頼では、止める機能を確認してから組み込み、端末と提出物まで確かめます。「2.3.0 をリリースする」という依頼では、[案内、機能停止、全面停止のどれにするか](plugins/mobile-release/skills/app-update-gate/references/choose-strength.md)を根拠つきで1つ提案します。了承なしに停止を設定しません。
 
-どの技術で作ったアプリも同じ判定になるよう、[動きの決まり](plugins/mobile-release/skills/app-update-gate/references/rules.md)と[共通のテストデータ](plugins/mobile-release/skills/app-update-gate/assets/cases.json)を置いています。見本のコードは、実際のアプリで動かした Swift から始めています。版の設定を配信するサーバーは含みません。
+どの技術で作ったアプリも同じ判定になるよう、[動きの決まり](plugins/mobile-release/skills/app-update-gate/references/rules.md)と[共通のテストデータ](plugins/mobile-release/skills/app-update-gate/assets/cases.json)を置いています。見本のコードは、実際のアプリで動かした Swift と Flutter のものです。版の設定を配信するサーバーは含みません。
 
 ## mobile-feedback
 

@@ -1,3 +1,4 @@
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -9,7 +10,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "plugins/mobile-release/skills/app-update-gate"
 CASES = SKILL / "assets/cases.json"
-DRIVER = ROOT / "tests/app_update_gate_cases.swift"
+SWIFT_DRIVER = ROOT / "tests/app_update_gate_cases.swift"
+FLUTTER_DRIVER = ROOT / "tests/app_update_gate_cases.dart"
 GROUPS = ("compare", "unreadable", "stages", "answers", "reads", "notices")
 
 
@@ -45,7 +47,7 @@ class SwiftSampleTests(unittest.TestCase):
         self.assertTrue(sources)
         with tempfile.TemporaryDirectory() as folder:
             main = Path(folder) / "main.swift"   # この名前でないと、いちばん外に文を書けない
-            shutil.copy(DRIVER, main)
+            shutil.copy(SWIFT_DRIVER, main)
             program = Path(folder) / "cases"
             built = subprocess.run(["swiftc", "-swift-version", "6", "-module-cache-path", f"{folder}/modules",
                                     "-o", program, *sources, main], text=True, capture_output=True)
@@ -54,6 +56,43 @@ class SwiftSampleTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stderr), (0, ""))
         cases = json.loads(CASES.read_text(encoding="utf-8"))
         self.assertEqual(json.loads(result.stdout), {group: len(cases[group]) for group in GROUPS})
+
+
+# 見本は、対応する SDK の下限が低いアプリにも写すので、新しい書き方が混ざったら失敗させる
+FLUTTER_PROJECT = """
+name: update_gate_sample
+publish_to: none
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter: {sdk: flutter}
+  http: any
+  package_info_plus: any
+  shared_preferences: any
+dev_dependencies:
+  flutter_test: {sdk: flutter}
+"""
+
+
+@unittest.skipUnless(shutil.which("flutter"), "flutter がないので、Flutter の見本を確かめられない")
+class FlutterSampleTests(unittest.TestCase):
+    def test_sample_passes_every_case(self):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            shutil.copytree(SKILL / "assets/flutter", project / "lib")
+            (project / "test").mkdir()
+            shutil.copy(FLUTTER_DRIVER, project / "test/cases_test.dart")
+            shutil.copy(CASES, project / "test")
+            (project / "pubspec.yaml").write_text(FLUTTER_PROJECT, encoding="utf-8")
+            result = subprocess.run(["flutter", "test", "--reporter", "json"], cwd=project,
+                                    text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        events = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
+        names = {event["test"]["id"]: event["test"]["name"] for event in events if event["type"] == "testStart"}
+        passed = Counter(names[event["testID"]].split(":")[0] for event in events
+                         if event["type"] == "testDone" and event["result"] == "success" and not event["skipped"])
+        cases = json.loads(CASES.read_text(encoding="utf-8"))
+        self.assertEqual({group: passed[group] for group in GROUPS}, {group: len(cases[group]) for group in GROUPS})
 
 
 class PublicContentTests(unittest.TestCase):
